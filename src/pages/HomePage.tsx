@@ -2,7 +2,8 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import homeImage from "../assets/home-image.jpg";
 import tentangKami from "../assets/tentang-kami.jpg";
-import { categories, products, CONTACT } from "../data/products";
+import { CONTACT } from "../data/products";
+import { useCatalog } from "../context/catalogContext";
 import CategoryCard from "../components/CategoryCard";
 import ProductCard from "../components/ProductCard";
 import SectionHeading from "../components/SectionHeading";
@@ -18,6 +19,11 @@ const inputClass =
   "w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none";
 
 export default function HomePage() {
+  const { categories, products, loading, error } = useCatalog();
+  const [showAllCategories, setShowAllCategories] = useState(false);
+  const visibleCategories = showAllCategories
+    ? categories
+    : categories.slice(0, 3);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -100,11 +106,42 @@ export default function HomePage() {
             title="Kategori Produk"
             subtitle="Temukan berbagai jenis pakaian yang kami produksi dengan kualitas terbaik dan harga terjangkau"
           />
+          {error && (
+            <p role="alert" className="text-center text-red-600 mb-6">
+              {error}
+            </p>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {categories.map((c) => (
-              <CategoryCard key={c.name} {...c} />
+            {visibleCategories.map((c) => (
+              <CategoryCard
+                key={c.id}
+                name={c.name}
+                slug={c.slug}
+                description={c.description}
+                image={
+                  c.image?.url ??
+                  products.find((p) => p.categoryId === c.id && p.images[0])?.images[0]?.url
+                }
+                count={
+                  c.productCount ??
+                  products.filter((p) => p.categoryId === c.id).length
+                }
+              />
             ))}
           </div>
+          {categories.length > 3 && (
+            <div className="text-center mt-10">
+              <button
+                type="button"
+                onClick={() => setShowAllCategories((s) => !s)}
+                className="font-medium rounded-lg border-2 border-blue-600 text-blue-600 hover:bg-blue-50 transition-colors px-8 py-3"
+              >
+                {showAllCategories
+                  ? "Tampilkan Lebih Sedikit"
+                  : `Lihat Semua Kategori (${categories.length})`}
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
@@ -115,11 +152,15 @@ export default function HomePage() {
             title="Produk Unggulan"
             subtitle="Produk-produk terbaik kami yang dibuat dengan bahan premium dan jahitan berkualitas"
           />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {products.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
+          {loading && products.length === 0 ? (
+            <p className="text-center text-gray-500">Memuat produk...</p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              {products.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          )}
           <div className="text-center mt-12">
             <Link
               to="/keranjang"

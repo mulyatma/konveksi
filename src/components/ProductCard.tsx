@@ -4,27 +4,35 @@ import { useCart } from '../context/CartContext'
 
 export default function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCart()
+  const image = product.images[0]?.url
 
   return (
     <div className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow">
       <div className="h-56 overflow-hidden bg-gray-50 flex items-center justify-center p-4 text-7xl">
-        {product.image ? (
+        {image ? (
           <img
-            src={product.image}
+            src={image}
             alt={product.name}
             className="max-w-full max-h-full object-contain transition-transform hover:scale-110"
           />
         ) : (
-          product.emoji
+          '👕'
         )}
       </div>
       <div className="p-5 text-center">
         <h3 className="text-xl font-bold text-gray-800 mb-2">{product.name}</h3>
-        <span className="inline-block bg-blue-100 text-blue-800 text-xs px-3 py-1 rounded-full mb-3">
-          {product.category}
-        </span>
-        <p className="text-blue-600 font-bold text-2xl mb-3">{formatRupiah(product.price)}</p>
+        {product.category && (
+          <span className="inline-block bg-blue-100 text-blue-800 text-xs px-3 py-1 rounded-full mb-3">
+            {product.category}
+          </span>
+        )}
+        <p className="text-blue-600 font-bold text-2xl mb-3">
+          {formatRupiah(product.startingPrice)}
+        </p>
         <p className="text-gray-600 mb-4 text-sm">{product.description}</p>
+        <p className="text-xs text-gray-500 mb-4">
+          Min. order {product.minOrder} pcs · Estimasi {product.estimatedDays} hari
+        </p>
         <button
           type="button"
           onClick={() => addItem(product)}

@@ -6,7 +6,7 @@ export default function CartTable() {
 
   const checkout = () => {
     const lines = items.map(
-      i => `- ${i.name} x${i.quantity} = ${formatRupiah(i.price * i.quantity)}`,
+      i => `- ${i.name} x${i.quantity} = ${formatRupiah(i.startingPrice * i.quantity)}`,
     )
     const text = [
       'Halo Dani Konveksi, saya ingin memesan:',
@@ -52,16 +52,16 @@ export default function CartTable() {
                 <td className="px-6 sm:px-8 py-5">
                   <div className="flex items-center gap-4">
                     <div className="w-20 h-20 shrink-0 rounded-md overflow-hidden bg-gray-100 flex items-center justify-center text-3xl">
-                      {i.image ? (
-                        <img src={i.image} alt={i.name} className="w-full h-full object-cover" />
+                      {i.images[0]?.url ? (
+                        <img src={i.images[0].url} alt={i.name} className="w-full h-full object-cover" />
                       ) : (
-                        i.emoji
+                        '👕'
                       )}
                     </div>
                     <span className="font-medium text-gray-800">{i.name}</span>
                   </div>
                 </td>
-                <td className="px-4 py-5 text-gray-700 whitespace-nowrap">{formatRupiah(i.price)}</td>
+                <td className="px-4 py-5 text-gray-700 whitespace-nowrap">{formatRupiah(i.startingPrice)}</td>
                 <td className="px-4 py-5">
                   <div className="flex items-center gap-3">
                     <button
@@ -84,7 +84,7 @@ export default function CartTable() {
                   </div>
                 </td>
                 <td className="px-4 py-5 font-bold text-gray-900 whitespace-nowrap">
-                  {formatRupiah(i.price * i.quantity)}
+                  {formatRupiah(i.startingPrice * i.quantity)}
                 </td>
                 <td className="px-4 py-5 text-center">
                   <button

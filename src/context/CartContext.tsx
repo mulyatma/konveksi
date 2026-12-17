@@ -18,7 +18,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY)
-      return stored ? JSON.parse(stored) : []
+      return stored ? (JSON.parse(stored) as CartItem[]) : []
     } catch { return [] }
   })
 
@@ -44,7 +44,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const clearCart = () => setItems([])
 
   const totalItems = items.reduce((s, i) => s + i.quantity, 0)
-  const totalPrice = items.reduce((s, i) => s + i.price * i.quantity, 0)
+  const totalPrice = items.reduce((s, i) => s + i.startingPrice * i.quantity, 0)
 
   return (
     <CartContext.Provider value={{ items, addItem, removeItem, updateQuantity, clearCart, totalItems, totalPrice }}>
@@ -53,6 +53,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useCart() {
   const ctx = useContext(CartContext)
   if (!ctx) throw new Error('useCart must be used within CartProvider')

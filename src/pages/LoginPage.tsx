@@ -18,6 +18,7 @@ export default function LoginPage() {
   const location = useLocation();
   const registered = (location.state as { registered?: boolean } | null)
     ?.registered;
+  const from = (location.state as { from?: string } | null)?.from;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -27,7 +28,7 @@ export default function LoginPage() {
     try {
       const res = await login({ email, password });
       signIn(res.data);
-      navigate(res.data.role === "admin" ? "/admin" : "/");
+      navigate(from ?? (res.data.role === "admin" ? "/admin" : "/"));
     } catch (err) {
       setError(
         err instanceof ApiError ? err.message : "Login gagal. Coba lagi.",

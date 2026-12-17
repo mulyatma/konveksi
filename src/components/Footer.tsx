@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { categories, CONTACT } from '../data/products'
+import { CONTACT } from '../data/products'
+import { useCatalog } from '../context/catalogContext'
 
 const services = [
   'Custom Desain',
@@ -10,6 +11,7 @@ const services = [
 ]
 
 export default function Footer() {
+  const { categories } = useCatalog()
   const linkClass = 'hover:text-white transition-colors'
 
   return (
@@ -33,8 +35,11 @@ export default function Footer() {
             <h4 className="text-lg font-bold mb-4">Produk</h4>
             <ul className="space-y-2 text-gray-400">
               {categories.map(c => (
-                <li key={c.name}>
-                  <Link to="/produk" className={linkClass}>
+                <li key={c.id}>
+                  <Link
+                    to={`/produk?kategori=${encodeURIComponent(c.slug)}`}
+                    className={linkClass}
+                  >
                     {c.name}
                   </Link>
                 </li>

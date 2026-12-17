@@ -1,8 +1,10 @@
-import { categories, formatRupiah, products } from "../data/products";
+import { formatRupiah } from "../data/products";
 import { useAuth } from "../context/authContext";
+import { useCatalog } from "../context/catalogContext";
 
 export default function AdminPage() {
   const { user } = useAuth();
+  const { products, categories, error } = useCatalog();
 
   const stats = [
     { label: "Total Produk", value: products.length },
@@ -55,10 +57,11 @@ export default function AdminPage() {
                 <div className="text-4xl font-bold text-blue-600">{s.value}</div>
               </div>
             ))}
-            <div className="sm:col-span-2 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-2xl px-5 py-4">
-              Data pesanan dan pengelolaan produk belum terhubung ke backend.
-              Angka di atas berasal dari data katalog di frontend.
-            </div>
+            {error && (
+              <div className="sm:col-span-2 text-sm text-red-700 bg-red-50 border border-red-200 rounded-2xl px-5 py-4">
+                Gagal memuat data: {error}
+              </div>
+            )}
           </div>
         </div>
 
@@ -72,7 +75,7 @@ export default function AdminPage() {
                 <tr>
                   <th className="px-6 py-4 font-medium">Produk</th>
                   <th className="px-4 py-4 font-medium">Kategori</th>
-                  <th className="px-4 py-4 font-medium">Harga</th>
+                  <th className="px-4 py-4 font-medium">Harga Mulai</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -81,22 +84,22 @@ export default function AdminPage() {
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-4">
                         <div className="w-14 h-14 shrink-0 rounded-md overflow-hidden bg-gray-100 flex items-center justify-center text-2xl">
-                          {p.image ? (
+                          {p.images[0]?.url ? (
                             <img
-                              src={p.image}
+                              src={p.images[0].url}
                               alt={p.name}
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            p.emoji
+                            "👕"
                           )}
                         </div>
                         <span className="font-medium text-gray-800">{p.name}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-4 text-gray-700">{p.category}</td>
+                    <td className="px-4 py-4 text-gray-700">{p.category ?? "-"}</td>
                     <td className="px-4 py-4 font-bold text-gray-900 whitespace-nowrap">
-                      {formatRupiah(p.price)}
+                      {formatRupiah(p.startingPrice)}
                     </td>
                   </tr>
                 ))}

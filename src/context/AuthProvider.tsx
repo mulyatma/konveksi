@@ -1,6 +1,6 @@
 import { useState, useEffect, type ReactNode } from "react";
 import { AuthContext } from "./authContext";
-import { getMe, type AuthUser } from "../lib/api";
+import { ApiError, getMe, type AuthUser } from "../lib/api";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(() => {
@@ -21,14 +21,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!user) return;
     getMe()
       .then((res) => {
-        if (res?.data) {
-          setUser(res.data);
-          localStorage.setItem("user", JSON.stringify(res.data));
+        // Terima bentuk { data: user } maupun { data: { user } }.
+        const raw = res?.data as unknown as Record<string, unknown> | undefined;
+        const fresh = (
+          raw && typeof raw.user === "object" && raw.user ? raw.user : raw
+        ) as AuthUser | undefined;
+        // Timpa hanya jika bentuknya valid, supaya data user tidak rusak.
+        if (fresh?.id && fresh.role) {
+          setUser(fresh);
+          localStorage.setItem("user", JSON.stringify(fresh));
         }
       })
-      .catch(() => {
-        setUser(null);
-        localStorage.removeItem("user");
+      .catch((err) => {
+        // Hapus sesi hanya jika server menolak kredensial. Kegagalan jaringan,
+        // CORS, atau endpoint belum tersedia tidak boleh memutus login.
+        if (
+          err instanceof ApiError &&
+          (err.status === 401 || err.status === 403)
+        ) {
+          setUser(null);
+          localStorage.removeItem("user");
+        }
       });
   }, []);
 
